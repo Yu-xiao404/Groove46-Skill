@@ -51,14 +51,14 @@ def export_model(obj,path):
     return dict(size_mm=back.extents.round(4).tolist(),volume_mm3=round(float(back.volume),3),
                 water_tight=True,sha256=hashlib.sha256(path.read_bytes()).hexdigest())
 
-def build(request,out,prices=None,offset=0):
+def build(request,out,prices=None,offset=0,portrait=None):
     p=parse(request)
     if p["qty"]<1 or not -10<=offset<=10:
         raise ValueError("Invalid quantity or offset")
     q=quotation(prices or {})
     models,holes,fit=assembly(p,offset)
     out.mkdir(parents=True,exist_ok=False)
-    project(out,p["kind"],p["width"],p["height"])
+    project(out,p["kind"],p["width"],p["height"],portrait)
     stls={name:export_model(obj,out/(name+".stl")) for name,obj in models.items()}
     report=dict(request=request,spec=p,models=stls,fit=fit,
         coupon=coupons(p,len(models),holes),quote=q,
@@ -74,9 +74,10 @@ if __name__=="__main__":
     parser.add_argument("request")
     parser.add_argument("--out",required=True,type=Path)
     parser.add_argument("--prices",type=Path)
+    parser.add_argument("--portrait",type=Path,help="local portrait image for record silkscreen")
     parser.add_argument("--offset",type=float,default=0,help="shift insert X for fit test, mm")
     args=parser.parse_args()
-    report=build(args.request,args.out,json.loads(args.prices.read_text("utf-8-sig")) if args.prices else {},args.offset)
+    report=build(args.request,args.out,json.loads(args.prices.read_text("utf-8-sig")) if args.prices else {},args.offset,args.portrait)
     print(args.out,"fit",report["fit"]["passed"],"max mm3",report["fit"]["max_mm3"],
           {k:v["status"] for k,v in report["coupon"].items()},"CNY",report["quote"]["total"])
     if not report["fit"]["passed"]:

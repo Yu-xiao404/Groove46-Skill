@@ -62,3 +62,8 @@ $py = ".\.venv\Scripts\python.exe"
 中文乱码请使用 -X utf8。缺模块时用相同的 .venv 解释器执行 -m pip 安装。路径含空格要加双引号，输出目录需可写且尚不存在。
 
 [技能说明](groove46/SKILL.md) · [演示分镜](DEMO.md) · [测试用例](tests/test_skill.py) · [实测记录](VERIFICATION.md)
+
+
+## 人物唱片复现
+
+人物原图不进仓库。用 `--portrait <本地图片路径>` 注入，生成白色丝印人物层（黑阻焊成品）；不给图时回退波形图案。

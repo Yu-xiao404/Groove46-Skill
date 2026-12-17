@@ -8,7 +8,7 @@ def mil(x):
 def uid():
     return secrets.token_hex(8)
 
-def project(out, kind, w, h):
+def project(out, kind, w, h, portrait=None):
     folder = out / "Groove"
     (folder / "pcb").mkdir(parents=True)
     profile = {k:{} for k in "boards schematics sheets pcbs panels blockSymbols simSchematics simulations".split()}
@@ -62,10 +62,24 @@ def project(out, kind, w, h):
                             mil(r*math.cos(end)),mil(r*math.sin(end))],.225 if layer!=3 else .15)
             for radius in [2.8,15.5,22.35]:
                 shape(4,circle(radius))
-            # Original wave motif. Keep the spindle clear.
-            for j in range(-10,11):
-                v=1.2+6*math.cos(j*.47)**2
-                shape(3,[mil(j*1.18),mil(4),"L",mil(j*1.18),mil(4+v)],.56)
+            # Portrait silkscreen from a local image (not stored in repo).
+            # Falls back to wave motif when no image is supplied.
+            if portrait:
+                from PIL import Image
+                im=Image.open(portrait).convert("L").resize((92,92))
+                px=im.load()
+                for gy in range(92):
+                    run=None
+                    for gx in range(93):
+                        x=(gx-46)*.5; y=(46-gy)*.5
+                        on=gx<92 and px[gx,gy]<128 and 3.2<math.hypot(x,y)<22.6
+                        if on and run is None: run=gx
+                        if not on and run is not None:
+                            shape(3,[mil((run-46)*.5),mil(y),"L",mil(x),mil(y)],.5); run=None
+            else:
+                for j in range(-10,11):
+                    v=1.2+6*math.cos(j*.47)**2
+                    shape(3,[mil(j*1.18),mil(4),"L",mil(j*1.18),mil(4+v)],.56)
             shape(3,circle(14.9),.32)
             shape(3,circle(2.8))
         elif kind=="NFC":
